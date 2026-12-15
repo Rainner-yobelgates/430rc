@@ -79,30 +79,6 @@
                     </div>
                     </div>
                 @endforeach
-                {{-- <div class="accordion-item">
-                  <h2 class="accordion-header" id="headingTwo">
-                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
-                        Is this product specifically intended for runners?"
-                    </button>
-                  </h2>
-                  <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#accordionExample">
-                    <div class="accordion-body bg-light">
-                        <p class="mb-0 ms-2">We have several types of products, including sportswear, accessories, and other complements such as water bottles and socks.</p>
-                    </div>
-                  </div>
-                </div>
-                <div class="accordion-item">
-                  <h2 class="accordion-header" id="headingThree">
-                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree" aria-expanded="false" aria-controls="collapseThree">
-                        What types of products are available in this store?
-                    </button>
-                  </h2>
-                  <div id="collapseThree" class="accordion-collapse collapse" aria-labelledby="headingThree" data-bs-parent="#accordionExample">
-                    <div class="accordion-body bg-light">
-                        <p class="mb-0 ms-2">We have several types of products, including sportswear, accessories, and other complements such as water bottles and socks.</p>
-                    </div>
-                  </div>
-                </div> --}}
               </div>
         </div>
     </div>

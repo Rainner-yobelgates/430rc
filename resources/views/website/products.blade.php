@@ -77,7 +77,7 @@
                         <a class="nav-link p-0 mb-4" href="{{route('detail', $product->slugs)}}">
                             <div class="item">
                                 <div class="card">
-                                    <img src="{{asset('storage/' . $product->image)}}" class="card-img-top" alt="{{$product->name}}">
+                                    <img src="{{asset('storage/' . $product->image)}}" class="card-img-top" loading="lazy" alt="{{$product->name}}">
                                     <div class="card-body">
                                       <h5 class="card-title text-dark mb-0 mb-sm-2">{{$product->name}}</h5>
                                       <div class="mb-sm-3 mb-2">
@@ -114,6 +114,7 @@
                 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
             }
         });
+        const esc = (s) => $('<i>').text(s).html().replace(/"/g, '&quot;');
         function searchProduct(el){
             let keyword = $(el).val();
             $.ajax({
@@ -128,12 +129,12 @@
                             let attr = ''
                             if (product.attributes.length > 0) {
                                 product.attributes.forEach(function (attribute, index) {
-                                    attr += '<div class="btn btn-light mt-2 me-1">'+
-                                                '<p class="mb-0">'+attribute.size+'</p>'+
+                                    attr += '<div class="btn btn-light mt-2 me-1 container-size">'+
+                                                '<p class="mb-0">'+esc(attribute.size)+'</p>'+
                                             '</div>';
                                 })
                             }else{
-                                attr = '<div class="btn btn-light mt-2">'+
+                                attr = '<div class="btn btn-light mt-2 container-size">'+
                                             '<p class="mb-0">No size available</p>'+
                                         '</div>';
                             }
@@ -142,14 +143,13 @@
                             let price = parseInt(product.price).toLocaleString('id-ID', {
                                 currency: 'IDR'
                             });
-                            console.log(price);
-                            output += '<div class="col-lg-4 col-md-6">'+
+                            output += '<div class="col-lg-4 col-md-6 col-6">'+
                                         '<a class="nav-link p-0 mb-4" href="'+'{{ route("detail", ":slug") }}'.replace(':slug', product.slugs)+'">'+
                                             '<div class="item">'+
                                                 '<div class="card">'+
-                                                    '<img src="'+asset+'" class="card-img-top" alt="'+product.name+'">'+
+                                                    '<img src="'+asset+'" class="card-img-top" loading="lazy" alt="'+esc(product.name)+'">'+
                                                     '<div class="card-body">'+
-                                                    '<h5 class="card-title text-dark">'+product.name+'</h5>'+
+                                                    '<h5 class="card-title text-dark">'+esc(product.name)+'</h5>'+
                                                     '<div class="mb-3">'+
                                                         attr+
                                                     '</div>'+

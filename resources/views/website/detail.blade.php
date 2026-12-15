@@ -7,13 +7,13 @@
         <div class="row">
           <div class="col-md-6">
             <a href="{{asset('storage/'. $product->image)}}" data-lightbox="models" data-title="Image Of Product {{$product->name}}">
-                <img src="{{asset('storage/' . $product->image)}}" class="mx-auto rounded mb-3" style="width: 100%;height:auto;objectfit:cover;" alt="">
+                <img src="{{asset('storage/' . $product->image)}}" class="detail-main mb-3" alt="{{$product->name}}">
             </a>
             <div class="row mt-4">
                 @forelse ($limitedImages as $image)
                 <div class="col-4">
                     <a href="{{asset('storage/'. $image->image)}}" data-lightbox="models" data-title="Image Of Product {{$product->name}}">
-                        <img src="{{asset('storage/' . $image->image)}}" class="img-thumbnail ronded mx-auto" style="max-height: 200px;object-fit-cover;width:100%;" alt="Gallery Product">
+                        <img src="{{asset('storage/' . $image->image)}}" class="detail-thumb" loading="lazy" alt="Gallery Product">
                     </a>
                 </div>
                 @empty
