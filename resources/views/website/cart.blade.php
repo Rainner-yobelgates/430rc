@@ -201,7 +201,8 @@
 @section('script')
     <script>
         let totalPrice
-        
+        let linkArgs
+
         let getColor = JSON.parse('{!!json_encode($getColor)!!}')
 
          $.ajaxSetup({
@@ -213,6 +214,7 @@
             getCity()
             $('#checkVoucher').click(checkVoucher);
             $('#proccessBtn').click(proccessOrder);
+            $('#address').on('input', () => linkArgs && updateWhatsAppLink(...linkArgs));
 
 		});
 
@@ -388,12 +390,13 @@
         }
 
         function updateWhatsAppLink(subTotal, promo, getPrice) {
+            linkArgs = [subTotal, promo, getPrice]
             let cart = JSON.parse(`{!!json_encode($getCart)!!}`);
             let listProduct = '';
             let province = $('#province option:selected').text();
             let city = $('#city option:selected').text();
             let courier = $('#courier option:selected').text();
-            let fullAddress = $('#address').val();
+            let fullAddress = encodeURIComponent($('#address').val());
             let theCost = $('#courier').val();
             let shippingCost = parseInt(theCost).toLocaleString('id-ID', {
                 currency: 'IDR',

@@ -8,7 +8,7 @@
             <h1 class="text-center fw-bold mb-3">Our Program</h1>
             @if (isset($setting['workout-video']))
             <video autoplay loop muted style="width: 80%;height: 10%;" class="mx-auto">
-                <source src="{{ asset('storage/'. $setting['running-video']) }}" type="video/mp4">
+                <source src="{{ asset('storage/'. $setting['workout-video']) }}" type="video/mp4">
                 Your browser does not support the video tag.
             </video>
             @endif

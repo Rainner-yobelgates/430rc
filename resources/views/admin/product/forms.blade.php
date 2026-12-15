@@ -60,7 +60,7 @@
                     <div class="col-sm-10">
                         <select name="category" class="form-control" {{$attr}}>
                             @foreach (list_category_product() as $key => $item)
-                            <option value="{{ $item }}" {{isset($product->category) && $key == $product->category ? 'selected' : ''}}>{{ $item }}</option>
+                            <option value="{{ $item }}" {{isset($product->category) && $item == $product->category ?'selected' : ''}}>{{ $item }}</option>
                             @endforeach
                         </select>
                         @error('category')

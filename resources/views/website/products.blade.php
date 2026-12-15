@@ -144,7 +144,7 @@
                             });
                             console.log(price);
                             output += '<div class="col-lg-4 col-md-6">'+
-                                        '<a class="nav-link p-0 mb-4" href="">'+
+                                        '<a class="nav-link p-0 mb-4" href="'+'{{ route("detail", ":slug") }}'.replace(':slug', product.slugs)+'">'+
                                             '<div class="item">'+
                                                 '<div class="card">'+
                                                     '<img src="'+asset+'" class="card-img-top" alt="'+product.name+'">'+

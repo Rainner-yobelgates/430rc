@@ -173,8 +173,8 @@
     }
     
     function updateWhatsAppLink() {
-        let size = $('input[name="size"]').val();
-        let color = getColor[$('input[name="color"]').val()];
+        let size = $('input[name="size"]:checked').val();
+        let color = getColor[$('input[name="color"]:checked').val()];
         let productName = `{{$product->name}}`;
         let cleanName = productName.replace(/&#039;/g, '')
         let link = `https://wa.me/62{{$setting['whatsapp'] ?? ''}}?text=Hello,%20I%20want%20to%20ask%20about%20the%20availability%20of%20this%20product%20%3F%0A%0A---- The%20Product ----%20%0AName%20%3A%20`+cleanName+`%0APrice%20%3A%20{{number_format($product->price)}}%0ACategory%20%3A%20{{$product->category}}%0ASize%20%3A%20` + size + `%0AColor%20%3A%20` + color + `%0ALink%20%3A%20{{url()->current()}}%0A%0AIf%20this%20product%20is%20available,%20I%20am%20interested%20in%20continuing%20with%20the%20ordering%20process`;
