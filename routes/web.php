@@ -40,12 +40,12 @@ Route::delete('/delete-cart/{id}', [WebsiteController::class, 'deleteCart'])->na
 Route::post('/get-cities', [WebsiteController::class, 'getCities'])->name('getCities');
 Route::post('/get-courier', [WebsiteController::class, 'getCourier'])->name('getCourier');
 Route::post('/send-email', [WebsiteController::class, 'sendEmail'])->name('sendEmail');
-Route::post('/check-voucher', [WebsiteController::class, 'checkVoucher'])->name('checkVoucher');
-Route::post('/used-voucher', [WebsiteController::class, 'usedVoucher'])->name('usedVoucher');
+Route::post('/check-voucher', [WebsiteController::class, 'checkVoucher'])->middleware('throttle:voucher-check')->name('checkVoucher');
+Route::post('/used-voucher', [WebsiteController::class, 'usedVoucher'])->middleware('throttle:voucher-use')->name('usedVoucher');
 
 Route::get('/panel', [AuthController::class, 'login'])->name('login');
-Route::post('/panel/go-login', [AuthController::class, 'goLogin'])->name('goLogin');
-Route::get('/panel/log-out', [AuthController::class, 'logOut'])->name('logOut');
+Route::post('/panel/go-login', [AuthController::class, 'goLogin'])->middleware('throttle:login')->name('goLogin');
+Route::post('/panel/log-out', [AuthController::class, 'logOut'])->name('logOut');
 Route::group(['middleware' => 'auth'], function () {
     Route::get('/panel/dashboard', [DashboardController::class, 'dashboard'])->name('panel.dashboard');
     // FAQ

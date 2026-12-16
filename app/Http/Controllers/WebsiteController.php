@@ -246,21 +246,9 @@ class WebsiteController extends Controller
     }
 
     public function usedVoucher(Request $request){
-        $getVoucher = Voucher::where('code', $request->code)
-        ->where('status', 80)
-        ->first();
+        // One UPDATE decides the winner, so two simultaneous requests cannot both spend the code.
+        $used = Voucher::where('code', $request->code)->where('status', 80)->update(['status' => 99]);
 
-        if ($getVoucher) {
-        $getVoucher->status = 99;
-        $getVoucher->save();
-
-        return response()->json([
-            'success' => true,
-            ]);
-        } else {
-            return response()->json([
-            'success' => false,
-            ]);
-        }
+        return response()->json(['success' => $used > 0]);
     }
 }
