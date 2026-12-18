@@ -112,7 +112,7 @@
 								<span class="text-dark">{{auth()->user()->name}}</span>
 							</a>
 							<div class="dropdown-menu dropdown-menu-end">
-								<a class="dropdown-item" href="{{route('logOut')}}">Log out</a>
+								<form method="POST" action="{{route('logOut')}}">@csrf<button type="submit" class="dropdown-item">Log out</button></form>
 							</div>
 						</li>
 					</ul>

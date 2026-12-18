@@ -10,7 +10,7 @@
             @foreach ($getGallery as $key => $gallery)
                 <div class="col-lg-4 col-6 mb-3">
                     <a href="{{asset('storage/'. $gallery->image)}}" data-lightbox="models" data-title="Gallery 430rc">
-                        <img src="{{asset('storage/'. $gallery->image)}}" class="img-fluid" alt="image gallery">
+                        <img src="{{asset('storage/'. $gallery->image)}}" class="img-fluid" loading="lazy" decoding="async" alt="image gallery">
                     </a>
                 </div>
             @endforeach

@@ -28,4 +28,17 @@ class Product extends Model
     public function images(){
         return $this->hasMany(Image::class);
     }
+
+    // One active attribute per size (lowest id). The subquery is correlated to the outer
+    // product_id so it only touches the loaded products, not the whole attributes table.
+    public function scopeWithSizeVariants($query)
+    {
+        return $query->with(['attributes' => fn ($q) => $q
+            ->whereIn('attributes.id', fn ($sub) => $sub->selectRaw('MIN(a.id)')
+                ->from('attributes as a')
+                ->whereColumn('a.product_id', 'attributes.product_id')
+                ->where('a.status', 80)
+                ->groupBy('a.size'))
+            ->orderBy('attributes.order')]);
+    }
 }

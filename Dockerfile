@@ -33,7 +33,8 @@ WORKDIR /var/www/html
 # Pastikan folder vendor & app bersih
 COPY --chown=www-data:www-data --from=vendor /app /var/www/html
 
-RUN chmod +x /usr/local/bin/entrypoint.sh
+RUN chmod +x /usr/local/bin/entrypoint.sh && a2enmod expires headers
 
 EXPOSE 80
+HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 CMD curl -fsS http://localhost/up || exit 1
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]

@@ -119,7 +119,7 @@ class ProductController extends Controller
                 })
                 ->editColumn('status', function ($row) {
                     return [
-                        get_list_status()[$row->status],
+                        get_list_status_product()[$row->status],
                     ];
                 })
                 ->editColumn('created_at', function ($row) {

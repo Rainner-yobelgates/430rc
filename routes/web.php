@@ -25,6 +25,7 @@ use App\Http\Controllers\VoucherController;
 |
 */
 
+Route::get('/up', [WebsiteController::class, 'health'])->name('health');
 Route::get('/', [WebsiteController::class, 'home'])->name('home');
 Route::get('/about', [WebsiteController::class, 'about'])->name('about');
 Route::get('/gallery', [WebsiteController::class, 'gallery'])->name('gallery');
@@ -39,12 +40,12 @@ Route::delete('/delete-cart/{id}', [WebsiteController::class, 'deleteCart'])->na
 Route::post('/get-cities', [WebsiteController::class, 'getCities'])->name('getCities');
 Route::post('/get-courier', [WebsiteController::class, 'getCourier'])->name('getCourier');
 Route::post('/send-email', [WebsiteController::class, 'sendEmail'])->name('sendEmail');
-Route::post('/check-voucher', [WebsiteController::class, 'checkVoucher'])->name('checkVoucher');
-Route::post('/used-voucher', [WebsiteController::class, 'usedVoucher'])->name('usedVoucher');
+Route::post('/check-voucher', [WebsiteController::class, 'checkVoucher'])->middleware('throttle:voucher-check')->name('checkVoucher');
+Route::post('/used-voucher', [WebsiteController::class, 'usedVoucher'])->middleware('throttle:voucher-use')->name('usedVoucher');
 
 Route::get('/panel', [AuthController::class, 'login'])->name('login');
-Route::post('/panel/go-login', [AuthController::class, 'goLogin'])->name('goLogin');
-Route::get('/panel/log-out', [AuthController::class, 'logOut'])->name('logOut');
+Route::post('/panel/go-login', [AuthController::class, 'goLogin'])->middleware('throttle:login')->name('goLogin');
+Route::post('/panel/log-out', [AuthController::class, 'logOut'])->name('logOut');
 Route::group(['middleware' => 'auth'], function () {
     Route::get('/panel/dashboard', [DashboardController::class, 'dashboard'])->name('panel.dashboard');
     // FAQ
@@ -58,7 +59,7 @@ Route::group(['middleware' => 'auth'], function () {
     Route::delete('/panel/faq/{faq:id}/delete', [FaqController::class, 'delete'])->name('panel.faq.delete');
     // Gallery
     Route::get('/panel/gallery', [GalleryController::class, 'index'])->name('panel.gallery.index');
-    Route::post('/panel/gallery/data', [GalleryController::class, 'data'])->name('panel.gallery.data');
+    Route::post('/panel/gallery/data', [GalleryController::class, 'data']);
     Route::get('/panel/gallery/data', [GalleryController::class, 'data'])->name('panel.gallery.data');
     Route::get('/panel/gallery/create', [GalleryController::class, 'create'])->name('panel.gallery.create');
     Route::post('/panel/gallery/store', [GalleryController::class, 'store'])->name('panel.gallery.store');

@@ -14,7 +14,6 @@ use Illuminate\Http\Request;
 use App\Models\CustomerEmail;
 use App\Models\RunningProgram;
 use App\Models\WorkoutProgram;
-use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use App\Models\Voucher;
 use Illuminate\Support\Facades\Session;
@@ -26,22 +25,14 @@ class WebsiteController extends Controller
     {
         $this->setting = Setting::pluck('value', 'key')->toArray();
     }
+    // Liveness probe: the constructor already queries `settings`, so a 200 also proves the DB is reachable.
+    public function health(){
+        return response('ok');
+    }
     public function home(){
         $getFaq = Faq::where('status', 80)->orderBy('order', 'ASC')->get();
-        // for get product using this
-        $getProduct = Product::with(['attributes' => function($query) {
-            $query->select('attributes.*')
-                ->from('attributes')
-                ->whereIn('id', function ($subquery) {
-                    $subquery->select(DB::raw('MIN(id)'))
-                        ->from('attributes AS a')
-                        ->whereColumn('a.product_id', 'attributes.product_id') // Sesuaikan kolom relasi antara attributes dan products
-                        ->where('a.status', 80)
-                        ->groupBy('a.size');
-                })
-                ->orderBy('order', 'ASC');
-        }])->orderBy('order', 'ASC')->limit(8)->get();
-        
+        $getProduct = Product::withSizeVariants()->orderBy('order', 'ASC')->limit(8)->get();
+
         $setting = $this->setting;
         return view('website.home', compact('setting', 'getFaq', 'getProduct'));
     }
@@ -56,21 +47,7 @@ class WebsiteController extends Controller
     }
     public function products(Request $request){
         $setting = $this->setting;
-        // $getProduct = Product::with(['attributes' => function($query){
-        //     $query->whereIn('id', function ($subquery) {
-        //         $subquery->select(DB::raw('MIN(id)'))
-        //             ->from('attributes')
-        //             ->where('status', 80)
-        //             ->groupBy('size');
-        //     })->orderBy('order', 'ASC');
-        // }]);
-        $getProduct = Product::with(['attributes' => function($query) {
-            $query->select('attributes.*')
-                ->from(DB::raw('(SELECT MIN(id) as min_id FROM attributes WHERE status = 80 GROUP BY product_id, size) as sub'))
-                ->join('attributes', function ($join) {
-                    $join->on('attributes.id', '=', 'sub.min_id');
-                });
-        }]);
+        $getProduct = Product::withSizeVariants();
         if ($request->ajax()) {
             if($request->search != ''){
                 $getProduct = $getProduct->where('name', 'LIKE', '%' . $request->search . '%')->paginate(15);
@@ -104,21 +81,7 @@ class WebsiteController extends Controller
         $setting = $this->setting;
         $getColor = Color::pluck('name', 'id')->toArray();
 
-        // $newProduct = Product::with(['attributes' => function($query){
-        //     $query->whereIn('id', function ($subquery) {
-        //         $subquery->select(DB::raw('MIN(id)'))
-        //             ->from('attributes')
-        //             ->where('status', 80)
-        //             ->groupBy('size');
-        //     })->orderBy('order', 'ASC');
-        // }])->orderBy('created_at', 'DESC')->limit(4)->get();
-        $newProduct = Product::with(['attributes' => function($query) {
-            $query->select('attributes.*')
-                ->from(DB::raw('(SELECT MIN(id) as min_id FROM attributes WHERE status = 80 GROUP BY product_id, size) as sub'))
-                ->join('attributes', function ($join) {
-                    $join->on('attributes.id', '=', 'sub.min_id');
-                });
-        }])->orderBy('created_at', 'DESC')->limit(4)->get();
+        $newProduct = Product::withSizeVariants()->orderBy('created_at', 'DESC')->limit(4)->get();
         $limitedImages = $product->images()
         ->where('status', 80)
         ->limit(6)
@@ -200,21 +163,7 @@ class WebsiteController extends Controller
         $getColor = Color::pluck('name', 'id')->toArray();
         $getProvince = Province::pluck('province', 'id')->toArray();
 
-        // $newProduct = Product::with(['attributes' => function($query){
-        //     $query->whereIn('id', function ($subquery) {
-        //         $subquery->select(DB::raw('MIN(id)'))
-        //             ->from('attributes')
-        //             ->where('status', 80)
-        //             ->groupBy('size');
-        //     })->orderBy('order', 'ASC');
-        // }])->orderBy('created_at', 'DESC')->limit(4)->get();
-        $newProduct = Product::with(['attributes' => function($query) {
-            $query->select('attributes.*')
-                ->from(DB::raw('(SELECT MIN(id) as min_id FROM attributes WHERE status = 80 GROUP BY product_id, size) as sub'))
-                ->join('attributes', function ($join) {
-                    $join->on('attributes.id', '=', 'sub.min_id');
-                });
-        }])->orderBy('created_at', 'DESC')->limit(4)->get();
+        $newProduct = Product::withSizeVariants()->orderBy('created_at', 'DESC')->limit(4)->get();
         $totalPrice = 0;
         $countProduct = 0;
         $totalWeight = 0;
@@ -297,21 +246,9 @@ class WebsiteController extends Controller
     }
 
     public function usedVoucher(Request $request){
-        $getVoucher = Voucher::where('code', $request->code)
-        ->where('status', 80)
-        ->first();
+        // One UPDATE decides the winner, so two simultaneous requests cannot both spend the code.
+        $used = Voucher::where('code', $request->code)->where('status', 80)->update(['status' => 99]);
 
-        if ($getVoucher) {
-        $getVoucher->status = 99;
-        $getVoucher->save();
-
-        return response()->json([
-            'success' => true,
-            ]);
-        } else {
-            return response()->json([
-            'success' => false,
-            ]);
-        }
+        return response()->json(['success' => $used > 0]);
     }
 }

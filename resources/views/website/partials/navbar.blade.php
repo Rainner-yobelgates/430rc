@@ -1,4 +1,4 @@
-<nav class="navbar navbar-expand-lg fixed-top" style="background-color: #f7f6f3">
+<nav class="navbar navbar-expand-lg fixed-top">
     <div class="container">
       <a href="{{route('home')}}">
         <img src="{{asset('assets/website/image/logo.png')}}" style="width: 51px" alt="image logo">

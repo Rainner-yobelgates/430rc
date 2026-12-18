@@ -1,22 +1,105 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,600&display=swap');
-/* @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@400;600&display=swap'); */
-@import url('https://fonts.googleapis.com/css2?family=Onest:wght@200;400;600&display=swap');
-@import "hamburger.css";
+/* Design tokens */
+:root{
+    --bg: #faf9f6;
+    --surface: #efede8;
+    --ink: #141414;
+    --muted: #6f6d68;
+    --line: #e4e1da;
+    --radius: 18px;
+    --ease: cubic-bezier(.22, .61, .36, 1);
+}
+
+/* Base */
+html{
+    scroll-behavior: smooth;
+}
 body{
     font-family: 'DM Sans', sans-serif;
     font-weight: 400;
-    background-color: #f7f6f3;
-} 
+    color: var(--ink);
+    background-color: var(--bg);
+    -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, h4, h5, h6{
+    letter-spacing: -.02em;
+}
+h1.fw-bold, h2.fw-bold{
+    font-weight: 600 !important;
+}
+a{
+    transition: color .2s var(--ease), opacity .2s var(--ease);
+}
+.bg-light{
+    background-color: var(--surface) !important;
+}
+.shadow-sm{
+    box-shadow: none !important;
+}
+
+/* Buttons and form controls */
+.btn{
+    border-radius: 999px;
+    padding: .55rem 1.4rem;
+    font-weight: 500;
+    transition: transform .25s var(--ease), background-color .25s var(--ease), color .25s var(--ease), border-color .25s var(--ease);
+}
+.btn:hover{
+    transform: translateY(-1px);
+}
+.btn:active{
+    transform: translateY(0);
+}
+.btn-dark{
+    background-color: var(--ink);
+    border-color: var(--ink);
+}
+.btn-light{
+    background-color: #fff;
+    border: 1px solid var(--line);
+}
+.form-control, .form-select{
+    border-radius: 12px;
+    border-color: var(--line);
+    background-color: #fff;
+}
+.form-control:focus, .form-select:focus{
+    border-color: var(--ink);
+    box-shadow: 0 0 0 3px rgba(20, 20, 20, .08);
+}
+
+/* Product cards: the photo sits on a soft surface so it blends instead of showing a hard box */
 .card{
     border: none;
-    box-shadow: 0 .125rem .25rem rgba(0,0,0,.075)!important;
+    border-radius: var(--radius);
+    box-shadow: none !important;
 }
-.card img {
-    height: 350px;
+.card:has(> .card-img-top){
+    background-color: var(--surface);
+    overflow: hidden;
+}
+.card > .card-img-top{
+    height: auto;
+    aspect-ratio: 4 / 5;
     object-fit: cover;
+    mix-blend-mode: multiply;
+    transition: transform .9s var(--ease);
+}
+a:hover .card > .card-img-top{
+    transform: scale(1.04);
+}
+.card:has(> .card-img-top) .card-body{
+    padding: 1rem 1.15rem 1.25rem;
+}
+.card-title{
+    font-weight: 500;
 }
 .container-size{
-    padding: 4px 10px;
+    padding: 2px 10px;
+    font-size: .8rem;
+    background-color: rgba(255, 255, 255, .7);
+}
+.container-size p{
+    font-size: .8rem;
 }
 .disabled-color{
     border-color: rgb(155, 155, 155);
@@ -32,16 +115,59 @@ body{
     pointer-events: none;
     opacity: .65;
 }
-/* Home Page */
+
+/* Navbar */
 .navbar{
+    background-color: rgba(250, 249, 246, .82);
+    -webkit-backdrop-filter: saturate(1.4) blur(14px);
+    backdrop-filter: saturate(1.4) blur(14px);
+    border-bottom: 1px solid transparent;
+    transition: border-color .3s var(--ease);
     .nav-link{
-        color: black;
+        color: var(--ink);
+        font-size: .95rem;
     }
     .fa-bag-shopping{
         font-size: 18px;
     }
 }
+.navbar.is-scrolled{
+    border-bottom-color: var(--line);
+}
+@media (min-width: 992px){
+    .navbar .nav-link{
+        position: relative;
+    }
+    .navbar .nav-link::after{
+        content: "";
+        position: absolute;
+        left: .5rem;
+        right: .5rem;
+        bottom: .25rem;
+        height: 1px;
+        background-color: currentColor;
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform .35s var(--ease);
+    }
+    .navbar .nav-link:hover::after{
+        transform: scaleX(1);
+    }
+    .navbar .dropdown-toggle::after{
+        display: inline-block;
+        position: static;
+        height: 0;
+        background: none;
+        transform: none;
+    }
+}
+.dropdown-menu{
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .06);
+}
 
+/* Home Page */
 .hero{
     margin-top: 56px;
 }
@@ -51,47 +177,141 @@ body{
 .img-motivation{
     max-height: 472px;
 }
+/* Soft gradient so captions stay readable on any photo */
+.carousel-item::after{
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(0, 0, 0, .5), rgba(0, 0, 0, 0) 55%);
+    pointer-events: none;
+}
 .carousel-text-hero{
     left: 10%;
     bottom: 7rem;
     text-align: left;
 }
+.carousel-text-hero > *{
+    animation: rise .9s var(--ease) both;
+}
+.carousel-text-hero > :nth-child(2){ animation-delay: .12s; }
+.carousel-text-hero > :nth-child(3){ animation-delay: .24s; }
+.carousel-text-hero > :nth-child(4){ animation-delay: .36s; }
 .carousel-text-motivation{
     bottom: 8rem;
 }
-/* Abuot Page */
+.motivation .carousel-inner{
+    border-radius: var(--radius);
+}
+.accordion-item{
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    background-color: transparent;
+}
+.accordion-button{
+    background-color: transparent;
+    box-shadow: none !important;
+    padding: 1.1rem 0;
+}
+.accordion-button:not(.collapsed){
+    background-color: transparent;
+    color: var(--ink);
+}
+.accordion-body.bg-light{
+    background-color: transparent !important;
+    padding: 0 0 1.2rem;
+}
+footer.bg-dark{
+    background-color: var(--ink) !important;
+    border-radius: var(--radius) var(--radius) 0 0;
+}
+
+/* About Page */
 .carousel-text-about{
     bottom: 7rem;
 }
 .text-about{
     font-size: 19px;
 }
-/* gallery page */
+
+/* Gallery page */
+.gallery a{
+    display: block;
+    overflow: hidden;
+    border-radius: 14px;
+    background-color: var(--surface);
+}
 .gallery .img-fluid{
-    border-radius: 5px;
-    object-fit: cover;
-    display: inline-block;
+    display: block;
     width: 100%;
-    height: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    transition: transform .9s var(--ease);
 }
+.gallery a:hover .img-fluid{
+    transform: scale(1.05);
+}
+
+/* Detail product */
 .btn-size{
-    box-shadow: 0 .125rem .25rem rgba(0,0,0,.075)!important;
+    box-shadow: none !important;
 }
-/* detail product */
-.gallery-product{
-    max-height: 200px;
-    object-fit: cover;
+.detail-main{
+    display: block;
     width: 100%;
+    height: auto;
+    border-radius: var(--radius);
+    background-color: var(--surface);
 }
+.detail-thumb{
+    display: block;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    border-radius: 12px;
+    background-color: var(--surface);
+}
+.detail .bg-light{
+    border-radius: var(--radius);
+}
+.btn-color{
+    border-radius: 999px !important;
+}
+/* mt-5 is shorter than the fixed navbar, so content started underneath it */
+.detail, .gallery{
+    padding-top: 1.5rem;
+}
+
+/* Motion (see assets/website/js/motion.js) */
+@keyframes rise{
+    from{ opacity: 0; transform: translateY(18px); }
+    to{ opacity: 1; transform: none; }
+}
+.js .reveal{
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity .7s var(--ease), transform .7s var(--ease);
+    transition-delay: var(--d, 0ms);
+}
+.js .reveal.is-visible{
+    opacity: 1;
+    transform: none;
+}
+@media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior: auto; }
+    *, *::before, *::after{
+        animation: none !important;
+        transition: none !important;
+    }
+    .js .reveal{
+        opacity: 1;
+        transform: none;
+    }
+}
+
 /* Smartphone */
-/* @media (max-width: 575.98px)   */
 @media (max-width: 767.98px) {
     .card .card-title{
         font-size: 15px;
-    } 
-    .card img {
-        height: 210px;
-        object-fit: cover;
     }
     .img-hero{
         max-height: 200px;
@@ -103,7 +323,7 @@ body{
         padding: 1px 7px;
     }
     .container-size p{
-        font-size: 15px;
+        font-size: .75rem;
     }
     .carousel-text-about{
         bottom: 1rem;
@@ -118,7 +338,7 @@ body{
             margin-bottom: 18px !important;
         }
         .text-quote-by{
-            font-size: 13px; 
+            font-size: 13px;
         }
     }
     .carousel-text-hero{
@@ -143,14 +363,9 @@ body{
     .icon-sosial{
         font-size: 20px;
     }
-    .gallery-product{
-        max-height: 110px;
-        object-fit: cover;
-        width: 100%;
-    }
 }
 /* Tablet and Ipad */
-@media (min-width: 768px) and (max-width: 991.98px) { 
+@media (min-width: 768px) and (max-width: 991.98px) {
     .carousel-text-about{
         bottom: 5rem;
     }
@@ -161,7 +376,7 @@ body{
             margin-bottom: 18px !important;
         }
         .text-quote-by{
-            font-size: 18px; 
+            font-size: 18px;
         }
     }
     .carousel-text-hero{
