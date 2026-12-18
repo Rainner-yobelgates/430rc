@@ -132,9 +132,10 @@ class WebsiteController extends Controller
             return redirect()->route('products')->with('error', 'Product Not Found');
         }
 
-        $isRealVariant = Attribute::where('product_id', $product->id)->where('color_id', $request->color)
-            ->where('size', $request->size)->where('status', 80)->exists();
-        if (!$isRealVariant) {
+        if ($product->stock_label) {
+            return redirect()->route('detail', $product->slugs)->with('error', 'This product cannot be bought right now');
+        }
+        if (!$this->hasVariant($product->id, $request->color, $request->size)) {
             return redirect()->route('detail', $product->slugs)->with('error', 'Please choose an available color and size');
         }
 
@@ -184,7 +185,19 @@ class WebsiteController extends Controller
             }
         }
 
-        return view('website.cart', compact('getCart', 'setting', 'getColor', 'newProduct', 'totalPrice', 'totalWeight', 'countProduct', 'getProvince'));
+        // Items can be sold or removed by the admin after they were put in the bag.
+        $buyable = Product::whereIn('id', array_column($getCart ?? [], 'product_id'))->get()
+            ->whereNull('stock_label')->modelKeys();
+        $unavailable = array_keys(array_filter($getCart ?? [], fn ($item) =>
+            !in_array($item['product_id'], $buyable) || !$this->hasVariant($item['product_id'], $item['color'], $item['size'])));
+
+        return view('website.cart', compact('getCart', 'setting', 'getColor', 'newProduct', 'totalPrice', 'totalWeight', 'countProduct', 'getProvince', 'unavailable'));
+    }
+
+    private function hasVariant($productId, $colorId, $size): bool
+    {
+        return Attribute::where('product_id', $productId)->where('color_id', $colorId)
+            ->where('size', $size)->where('status', 80)->exists();
     }
 
     public function deleteCart($id){

@@ -32,6 +32,9 @@
                                 </div>
                                 <p class="mb-0 mt-2">{{$product['category']}} - {{ucfirst($getColor[$product['color']] ?? '-')}} </p>
                                 <p class="mb-0">Size {{$product['size']}} </p>
+                                @if (in_array($key, $unavailable, true))
+                                    <p class="mb-0 mt-1 fw-bold text-danger">No longer available. Remove this item to continue.</p>
+                                @endif
                             </div>
                             <hr class="mt-3">
                         </div>
@@ -182,6 +185,7 @@
                                         </div>
                                         @endforelse
                                     </div>
+                                    @if($newItem->stock_label)<span class="badge bg-dark mb-2">{{$newItem->stock_label}}</span>@endif
                                     <p class="card-title text-dark">Rp {{number_format($newItem->price)}} IDR</p>
                                 </div>
                             </div>
@@ -202,6 +206,7 @@
     <script>
         let linkArgs
         let appliedVoucher = null
+        const blocked = @json(count($unavailable) > 0);
         const money = (n) => parseInt(n).toLocaleString('id-ID').replace(/\./g, ',')
 
         let getColor = {{ Js::from($getColor) }};
@@ -368,7 +373,7 @@
         }
 
         function getCost(el) {
-            $('#proccessBtn').attr('disabled', false)
+            $('#proccessBtn').attr('disabled', blocked)
             $('#checkVoucher').attr('disabled', false)
             $('#voucherCode').attr('disabled', false)
             renderTotals()
@@ -388,6 +393,7 @@
         }
 
         function updateWhatsAppLink(subTotal, promo, getPrice) {
+            if (blocked) return
             linkArgs = [subTotal, promo, getPrice]
             let cart = @json(array_values($getCart ?? []));
             let listProduct = '';

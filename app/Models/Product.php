@@ -21,6 +21,19 @@ class Product extends Model
         'order',
         'status',
     ];
+    // Sent along with the live-search JSON so both renderings of a card agree.
+    protected $appends = ['stock_label'];
+
+    // Null means buyable; otherwise the words the shop shows. Set by the admin's product status.
+    public function getStockLabelAttribute(): ?string
+    {
+        return match ((int) $this->status) {
+            80 => null,
+            98 => 'Sold',
+            default => 'Out of Stock',
+        };
+    }
+
     public function attributes()
     {
         return $this->hasMany(Attribute::class, 'product_id', 'id');

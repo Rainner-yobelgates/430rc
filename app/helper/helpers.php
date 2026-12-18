@@ -6,7 +6,7 @@ function get_list_status_product()
     return [
         80 => 'Active',
         98 => 'Sold',
-        99 => 'Inactive'
+        99 => 'Inactive (Out of Stock)'
     ];
 }
 function get_list_status()

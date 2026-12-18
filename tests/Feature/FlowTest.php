@@ -179,6 +179,44 @@ class FlowTest extends TestCase
             ->assertSessionHas('success');
     }
 
+    public function test_sold_and_inactive_products_are_shown_but_cannot_be_bought(): void
+    {
+        $product = $this->product();
+        $variant = $this->variant($product);
+        $buy = ['product_id' => $product->id, 'color' => $variant->color_id, 'size' => 'S'];
+
+        foreach ([98 => 'Sold', 99 => 'Out of Stock'] as $status => $label) {
+            $product->update(['status' => $status]);
+
+            foreach (['/', '/products', '/products/tee/detail'] as $page) {
+                $this->get($page)->assertOk()->assertSee(">$label<", false);
+            }
+            $this->get('/products/tee/detail')->assertDontSee('submit-bag btn', false)->assertDontSee('id="whatsapp-link"', false);
+            $this->get('/products?search=Tee', ['X-Requested-With' => 'XMLHttpRequest'])->assertJsonPath('data.0.stock_label', $label);
+            $this->post('/add-to-cart', $buy)->assertSessionHas('error');
+            $this->assertEmpty(session('cart', []));
+        }
+
+        $product->update(['status' => 80]);
+        $this->get('/products/tee/detail')->assertSee('submit-bag btn', false)->assertDontSee('>Out of Stock<', false);
+        $this->post('/add-to-cart', $buy)->assertSessionHas('success');
+    }
+
+    public function test_bag_cannot_be_ordered_once_an_item_is_sold(): void
+    {
+        $product = $this->product();
+        $variant = $this->variant($product);
+        $this->post('/add-to-cart', ['product_id' => $product->id, 'color' => $variant->color_id, 'size' => 'S']);
+        $this->get('/cart')->assertSee('const blocked = false', false);
+
+        $product->update(['status' => 98]);
+        $this->get('/cart')->assertSee('const blocked = true', false)->assertSee('Remove this item');
+
+        // Deleting the product altogether blocks it too.
+        $product->delete();
+        $this->get('/cart')->assertOk()->assertSee('const blocked = true', false);
+    }
+
     public function test_bag_stays_usable_after_removing_the_first_item(): void
     {
         $product = $this->product();

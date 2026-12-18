@@ -91,6 +91,7 @@
                                         </div>
                                         @endforelse
                                       </div>
+                                      @if($product->stock_label)<span class="badge bg-dark mb-2">{{$product->stock_label}}</span>@endif
                                       <p class="card-title text-dark">Rp {{number_format($product->price)}} IDR</p>
                                     </div>
                                 </div>
@@ -153,6 +154,7 @@
                                                     '<div class="mb-3">'+
                                                         attr+
                                                     '</div>'+
+                                                    (product.stock_label ? '<span class="badge bg-dark mb-2">'+esc(product.stock_label)+'</span>' : '')+
                                                     '<p class="card-title text-dark">Rp '+price+' IDR</p>'+
                                                     '</div>'+
                                                 '</div>'+

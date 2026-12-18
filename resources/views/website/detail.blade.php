@@ -24,6 +24,9 @@
           <div class="col-md-6">
             <h1 class="mb-4 mt-5 fw-bold">{{$product->name}}</h1>
             <p class="h5 mb-4">Rp {{number_format($product->price)}} IDR</p>
+            @if ($product->stock_label)
+                <button type="button" class="btn btn-secondary mb-4 w-100" disabled>{{$product->stock_label}}</button>
+            @else
             <form action="{{route('addToCart')}}" method="post">
                 @csrf
                 <input type="hidden" name="product_id" value="{{$product->id}}">
@@ -54,6 +57,7 @@
                 <div class="mb-4">
                     <a href="javascript:void(0)" class="text-decoration-none text-white" id="whatsapp-link"><button class="submit-buy btn btn-dark w-100" disabled for="whatsapp-link">Buy It Now</button></a>
                 </div>
+            @endif
             <div class="bg-light p-4 shadow-sm">
                 {!! $product->description !!}
             </div>
@@ -85,6 +89,7 @@
                                         </div>
                                         @endforelse
                                       </div>
+                                      @if($newItem->stock_label)<span class="badge bg-dark mb-2">{{$newItem->stock_label}}</span>@endif
                                       <p class="card-title text-dark">Rp {{number_format($newItem->price)}} IDR</p>
                                     </div>
                                 </div>
