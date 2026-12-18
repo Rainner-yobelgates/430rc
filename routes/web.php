@@ -38,8 +38,8 @@ Route::post('/add-to-cart', [WebsiteController::class, 'addToCart'])->name('addT
 Route::get('/cart', [WebsiteController::class, 'cart'])->name('cart');
 Route::delete('/delete-cart/{id}', [WebsiteController::class, 'deleteCart'])->name('deleteCart');
 Route::post('/get-cities', [WebsiteController::class, 'getCities'])->name('getCities');
-Route::post('/get-courier', [WebsiteController::class, 'getCourier'])->name('getCourier');
-Route::post('/send-email', [WebsiteController::class, 'sendEmail'])->name('sendEmail');
+Route::post('/get-courier', [WebsiteController::class, 'getCourier'])->middleware('throttle:courier')->name('getCourier');
+Route::post('/send-email', [WebsiteController::class, 'sendEmail'])->middleware('throttle:email')->name('sendEmail');
 Route::post('/check-voucher', [WebsiteController::class, 'checkVoucher'])->middleware('throttle:voucher-check')->name('checkVoucher');
 Route::post('/used-voucher', [WebsiteController::class, 'usedVoucher'])->middleware('throttle:voucher-use')->name('usedVoucher');
 
@@ -59,7 +59,6 @@ Route::group(['middleware' => 'auth'], function () {
     Route::delete('/panel/faq/{faq:id}/delete', [FaqController::class, 'delete'])->name('panel.faq.delete');
     // Gallery
     Route::get('/panel/gallery', [GalleryController::class, 'index'])->name('panel.gallery.index');
-    Route::post('/panel/gallery/data', [GalleryController::class, 'data']);
     Route::get('/panel/gallery/data', [GalleryController::class, 'data'])->name('panel.gallery.data');
     Route::get('/panel/gallery/create', [GalleryController::class, 'create'])->name('panel.gallery.create');
     Route::post('/panel/gallery/store', [GalleryController::class, 'store'])->name('panel.gallery.store');

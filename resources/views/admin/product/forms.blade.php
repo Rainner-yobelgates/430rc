@@ -81,7 +81,7 @@
                 <div class="form-group row mb-2">
                     <label class="col-sm-2 col-form-label">Description <span class="text-danger">*</span></label>
                     <div class="col-sm-10">
-                        <textarea class="form-control" id="floatingTextarea2" name="description" style="height: 100px">{!!$product->description ?? ''!!}</textarea>
+                        <textarea class="form-control" id="floatingTextarea2" name="description" style="height: 100px">{{ old('description', $product->description ?? '') }}</textarea>
                         @error('description')
                             <span class="text-danger ms-1">{{ $message }}</span>
                         @enderror

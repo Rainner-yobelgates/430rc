@@ -6,7 +6,6 @@ use App\Models\Voucher;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\Storage;
 use Yajra\DataTables\Facades\DataTables;
 
 class VoucherController extends Controller
@@ -62,9 +61,6 @@ class VoucherController extends Controller
     }
     
     public function delete(Voucher $voucher){
-        if ($voucher->image) {
-            Storage::delete($voucher->image);
-        }
         $voucher->delete();
         return redirect(route('panel.voucher.index'))->with('success', 'Voucher deleted successfully');
     }

@@ -21,7 +21,6 @@ class CustomerEmailController extends Controller
             $data = CustomerEmail::get();
             return DataTables::of($data)
                 ->addIndexColumn()                
-                ->rawColumns(['email', 'created_at'])
                 ->editColumn('created_at', function ($row) {
                     return [
                         date('d-m-Y H:i:s', strtotime($row->created_at)),

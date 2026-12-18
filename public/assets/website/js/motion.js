@@ -1,4 +1,9 @@
 (() => {
+    // On phones the open filter panel pushes every product below the fold, so start it closed.
+    if (window.matchMedia('(max-width: 767px)').matches) {
+        document.getElementById('collapseExample')?.classList.remove('show');
+    }
+
     const nav = document.querySelector('.navbar');
     const onScroll = () => nav && nav.classList.toggle('is-scrolled', window.scrollY > 8);
     onScroll();

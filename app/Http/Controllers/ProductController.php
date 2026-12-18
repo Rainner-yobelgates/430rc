@@ -67,7 +67,7 @@ class ProductController extends Controller
     public function store(Request $request){
         $this->passingData['image'] = 'required|image|mimes:jpeg,png,jpg,webp|max:2048';
         $data = $this->validate($request, $this->passingData);
-        $data['slugs'] = Str::slug($data['name']);
+        $data['slugs'] = $this->uniqueSlug($data['name']);
         if ($request->hasFile('image')) {
             $data['image'] = $request->file('image')->store('uploads/product', 'public');
         }
@@ -84,9 +84,9 @@ class ProductController extends Controller
 
     public function update(Product $product, Request $request){
         $data = $this->validate($request, $this->passingData);
-        $data['slugs'] = Str::slug($data['name']);
+        $data['slugs'] = $this->uniqueSlug($data['name'], $product->id);
         if ($request->hasFile('image')) {
-            Storage::delete($product->image);
+            Storage::disk('public')->delete($product->image);
             $data['image'] = $request->file('image')->store('uploads/product', 'public');
         }
         $product->update($data);
@@ -95,8 +95,10 @@ class ProductController extends Controller
     
     public function delete(Product $product){
         if ($product->image) {
-            Storage::delete($product->image);
+            Storage::disk('public')->delete($product->image);
         }
+        // The database cascade drops the image rows, so their files must go first.
+        Storage::disk('public')->delete($product->images()->pluck('image')->filter()->all());
         $product->delete();
         return redirect(route('panel.product.index'))->with('success', 'Product deleted successfully');
     }
@@ -162,19 +164,36 @@ class ProductController extends Controller
         return view('admin.product.attribute.forms', compact('product', 'getColor', 'attribute', 'viewType', 'title', 'active'));
     }
 
-    public function attributeStore(Product $product, Request $request){
+    // Two products may share a name, but each needs its own /products/{slug} link.
+    private function uniqueSlug(string $name, ?int $ignoreId = null): string
+    {
+        $base = $slug = Str::slug($name);
+        for ($i = 2; Product::where('slugs', $slug)->whereKeyNot($ignoreId ?? 0)->exists(); $i++) {
+            $slug = "$base-$i";
+        }
+
+        return $slug;
+    }
+
+    private function validateAttribute(Request $request, Product $product, ?Attribute $current = null): array
+    {
         $this->passingAttributeData['color_id'] = [
-            'required', 
-            'numeric', 
+            'required',
+            'numeric',
             Rule::unique('attributes')->where(function ($query) use($request, $product) {
                 return $query->where('color_id', $request->color_id)
                 ->where('size', $request->size)
                 ->where('product_id', $product->id);
-            }),
+            })->ignore($current?->id),
         ];
-        $data = $this->validate($request, $this->passingAttributeData,[
+
+        return $this->validate($request, $this->passingAttributeData,[
             'color_id.unique' => 'The same color and size already exist',
         ]);
+    }
+
+    public function attributeStore(Product $product, Request $request){
+        $data = $this->validateAttribute($request, $product);
         $data['product_id'] = $product->id;
 
         $getAttribute = Attribute::create($data);
@@ -190,8 +209,7 @@ class ProductController extends Controller
     }
 
     public function attributeUpdate(Product $product, Attribute $attribute, Request $request){
-        $data = $this->validate($request, $this->passingAttributeData);
-        
+        $data = $this->validateAttribute($request, $product, $attribute);
         $attribute->update($data);
         return redirect(route('panel.product.show', [$product->id, $attribute->id]))->with('success', 'Attribute updated successfully');
     }
@@ -279,7 +297,7 @@ class ProductController extends Controller
     public function imageUpdate(Product $product, Image $image, Request $request){
         $data = $this->validate($request, $this->passingImageData);
         if ($request->hasFile('image')) {
-            Storage::delete($image->image);
+            Storage::disk('public')->delete($image->image);
             $data['image'] = $request->file('image')->store('uploads/product/gallery', 'public');
         }
         $image->update($data);
@@ -288,7 +306,7 @@ class ProductController extends Controller
     
     public function imageDelete(Product $product, Image $image){
         if ($image->image) {
-            Storage::delete($image->image);
+            Storage::disk('public')->delete($image->image);
         }
         $image->delete();
         return redirect(route('panel.product.show', $product->id))->with('success', 'Gallery Image deleted successfully');

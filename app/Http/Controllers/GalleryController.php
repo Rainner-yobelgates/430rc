@@ -61,7 +61,7 @@ class GalleryController extends Controller
     public function update(Gallery $gallery, Request $request){
         $data = $this->validate($request, $this->passingData);
         if ($request->hasFile('image')) {
-            Storage::delete($gallery->image);
+            Storage::disk('public')->delete($gallery->image);
             $data['image'] = $request->file('image')->store('uploads/presenter', 'public');
         }
         $gallery->update($data);
@@ -70,7 +70,7 @@ class GalleryController extends Controller
     
     public function delete(Gallery $gallery){
         if ($gallery->image) {
-            Storage::delete($gallery->image);
+            Storage::disk('public')->delete($gallery->image);
         }
         $gallery->delete();
         return redirect(route('panel.gallery.index'))->with('success', 'Gallery deleted successfully');

@@ -61,7 +61,9 @@ class RouteServiceProvider extends ServiceProvider
         });
 
         // Named limiters keep separate counters; "throttle:5,1" would share one counter per IP across routes.
-        RateLimiter::for('login', fn (Request $request) => Limit::perMinute(5)->by($request->ip()));
+        RateLimiter::for('email', fn (Request $request) => Limit::perMinute(5)->by($request->ip()));
+        RateLimiter::for('courier', fn (Request $request) => Limit::perMinute(30)->by($request->ip()));
+        RateLimiter::for('login',fn (Request $request) => Limit::perMinute(5)->by($request->ip()));
         RateLimiter::for('voucher-check', fn (Request $request) => Limit::perMinute(20)->by($request->ip()));
         RateLimiter::for('voucher-use', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
     }

@@ -101,7 +101,7 @@
                         
                     @endforelse
                 </div>
-                {{$getProduct->links()}}
+                <div id="pagination">{{$getProduct->withQueryString()->links()}}</div>
             </div>
         </div>
     </div>
@@ -165,6 +165,8 @@
                     }
 
                     $('#section_product').html(output);
+                    // These page links belong to the unsearched list.
+                    $('#pagination').toggle(keyword === '');
                 }
             });
         }

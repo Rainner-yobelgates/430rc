@@ -103,9 +103,7 @@
 @stop
 @section('script')
 <script>
-    let colorList = JSON.parse('{!!json_encode($product->attributes->pluck('color_id')->unique())!!}')
-    let sizeList = JSON.parse('{!!json_encode($product->attributes->pluck('size')->unique())!!}')
-    let getColor = JSON.parse('{!!json_encode($getColor)!!}')
+    let getColor = {{ Js::from($getColor) }};
     $.ajaxSetup({
         headers: {
             'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
@@ -122,27 +120,17 @@
             },
             success: function(response){
                 if(response.data.length > 0){
-                    if (response.type == 'size') {
-                        $(Object.values(colorList)).each(function(index, item){
-                            if (!response.data.includes(item)) {
-                                $('#color_'+item).attr('disabled', true)
-                                $('#color_'+item).parent().addClass('disabled-color')
-                            }else{
-                                $('#color_'+item).attr('disabled', false)
-                                $('#color_'+item).parent().removeClass('disabled-color')
-                            }
-                        })
-                    }else if(response.type == 'color'){
-                        $(Object.values(sizeList)).each(function(index, item){
-                            if (!response.data.includes(item)) {
-                                $('#size_'+item).attr('disabled', true)
-                                $('#size_'+item).parent().addClass('disabled-size')
-                            }else{
-                                $('#size_'+item).attr('disabled', false)
-                                $('#size_'+item).parent().removeClass('disabled-size')
-                            }
-                        })
-                    }
+                    // A size was picked, so limit the colors, and the other way round.
+                    const other = response.type == 'size' ? 'color' : 'size'
+                    const available = response.data.map(String)
+                    // Matched by value: sizes such as "All Size" contain spaces and cannot be used as an id selector.
+                    $('input[name="'+other+'"]').each(function(){
+                        const ok = available.includes(this.value)
+                        $(this).prop('disabled', !ok)
+                        if (!ok) this.checked = false
+                        $(this).parent().toggleClass('disabled-'+other, !ok)
+                        if (!ok) $(this).parent().removeClass(other == 'color' ? 'btn-dark' : 'btn-secondary').addClass(other == 'color' ? 'btn-outline-dark' : 'btn-light')
+                    })
                     checkInputProcess()
                 };
             }
@@ -157,7 +145,6 @@
         checkAvailable('size', $(el).val())
     }
     function colorInput(el){
-        console.log(colorList);
         $('.btn-color').addClass('btn-outline-dark');
         $('.btn-color').removeClass('btn-dark');
         $(el).parent().addClass('btn-dark');
@@ -165,19 +152,20 @@
         checkAvailable('color', $(el).val())
     }
     function checkInputProcess(){
-        if($('input[name="size"]').is(':checked') && $('input[name="color"]').is(':checked')){
-            $('.submit-bag').prop("disabled", false);
-            $('.submit-buy').prop("disabled", false);
+        const ready = $('input[name="size"]').is(':checked') && $('input[name="color"]').is(':checked')
+        $('.submit-bag, .submit-buy').prop("disabled", !ready);
+        if (ready) {
             updateWhatsAppLink()
+        } else {
+            $('#whatsapp-link').attr('href', 'javascript:void(0)').removeAttr('target');
         }
     }
     
     function updateWhatsAppLink() {
         let size = $('input[name="size"]:checked').val();
         let color = getColor[$('input[name="color"]:checked').val()];
-        let productName = `{{$product->name}}`;
-        let cleanName = productName.replace(/&#039;/g, '')
-        let link = `https://wa.me/62{{$setting['whatsapp'] ?? ''}}?text=Hello,%20I%20want%20to%20ask%20about%20the%20availability%20of%20this%20product%20%3F%0A%0A---- The%20Product ----%20%0AName%20%3A%20`+cleanName+`%0APrice%20%3A%20{{number_format($product->price)}}%0ACategory%20%3A%20{{$product->category}}%0ASize%20%3A%20` + size + `%0AColor%20%3A%20` + color + `%0ALink%20%3A%20{{url()->current()}}%0A%0AIf%20this%20product%20is%20available,%20I%20am%20interested%20in%20continuing%20with%20the%20ordering%20process`;
+        let cleanName = encodeURIComponent({{ Js::from($product->name) }});
+        let link = `https://wa.me/62{{$setting['whatsapp'] ?? ''}}?text=Hello,%20I%20want%20to%20ask%20about%20the%20availability%20of%20this%20product%20%3F%0A%0A---- The%20Product ----%20%0AName%20%3A%20`+cleanName+`%0APrice%20%3A%20{{number_format($product->price)}}%0ACategory%20%3A%20{{rawurlencode($product->category)}}%0ASize%20%3A%20` + encodeURIComponent(size) + `%0AColor%20%3A%20` + encodeURIComponent(color) + `%0ALink%20%3A%20{{url()->current()}}%0A%0AIf%20this%20product%20is%20available,%20I%20am%20interested%20in%20continuing%20with%20the%20ordering%20process`;
         
         $('#whatsapp-link').attr('href', link);
         $('#whatsapp-link').attr('target', '_blank');

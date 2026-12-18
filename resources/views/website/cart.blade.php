@@ -30,7 +30,7 @@
                                         </form>
                                     </div>
                                 </div>
-                                <p class="mb-0 mt-2">{{$product['category']}} - {{ucfirst($getColor[$product['color']])}} </p>
+                                <p class="mb-0 mt-2">{{$product['category']}} - {{ucfirst($getColor[$product['color']] ?? '-')}} </p>
                                 <p class="mb-0">Size {{$product['size']}} </p>
                             </div>
                             <hr class="mt-3">
@@ -200,10 +200,11 @@
 @stop
 @section('script')
     <script>
-        let totalPrice
         let linkArgs
+        let appliedVoucher = null
+        const money = (n) => parseInt(n).toLocaleString('id-ID').replace(/\./g, ',')
 
-        let getColor = JSON.parse('{!!json_encode($getColor)!!}')
+        let getColor = {{ Js::from($getColor) }};
 
          $.ajaxSetup({
             headers: {
@@ -215,12 +216,20 @@
             $('#checkVoucher').click(checkVoucher);
             $('#proccessBtn').click(proccessOrder);
             $('#address').on('input', () => linkArgs && updateWhatsAppLink(...linkArgs));
+            // A changed code is no longer the one that was checked, so its discount goes away.
+            $('#voucherCode').on('input', () => { if (appliedVoucher) { appliedVoucher = null; renderTotals() } });
 
 		});
 
         function proccessOrder(e){
             e.preventDefault();
             const voucherCode = $('#voucherCode').val();
+
+            // Never spend a code whose discount is not in the order message.
+            if (voucherCode !== '' && !appliedVoucher) {
+                swal({ title: "Error", text: 'Press Check to apply the voucher, or clear the code.', icon: "error" });
+                return;
+            }
 
             swal({
                 title: 'Are you sure?',
@@ -286,23 +295,10 @@
                     code: voucherCode,
                 },
                 success: function (response) {
-                    if (response.success) {
-                        let total = '{{$totalPrice}}'
-                        let amount = parseInt(response.voucher.amount).toLocaleString('id-ID', {
-                            currency: 'IDR',
-                        });
-                        amount = amount.replace(/\./g, ',');
-                        $('.promo').html('( ' + response.voucher.name+ ' )' + ' - ' + amount)
-                        
-                        let tempTotal = totalPrice
-                        let priceInt = parseInt(tempTotal.replace(/,/g, ''), 10) - parseInt(response.voucher.amount)                        
-                        tempTotal = parseInt(priceInt).toLocaleString('id-ID', {
-                            currency: 'IDR',
-                        });
-                        tempTotal = tempTotal.replace(/\./g, ',');
-                        $('#totalPrice').html(tempTotal)
-                        updateWhatsAppLink(total, amount, tempTotal)
+                    appliedVoucher = response.success ? response.voucher : null
+                    renderTotals()
 
+                    if (response.success) {
                         swal({
                             title: "Success",
                             text: 'Voucher is valid!',
@@ -361,6 +357,8 @@
                 dataType: 'json',
                 beforeSend: function() {
                     $('#courier').html('<option value="">Loading...</option>')
+                    // The old courier price no longer applies until a new one is picked.
+                    $('#proccessBtn').attr('disabled', true)
                 },
                 success: function(res) {
                     $('#courier').html(res.list);
@@ -370,28 +368,28 @@
         }
 
         function getCost(el) {
-            let total = '{{$totalPrice}}'
-            let priceInt = parseInt($(el).val())
-            let price = parseInt($(el).val()).toLocaleString('id-ID', {
-                currency: 'IDR',
-            });
-            price = price.replace(/\./g, ',');
-
-            $('.cost-courier').html(price)
-            totalPrice = parseInt(priceInt + parseInt(total)).toLocaleString('id-ID', {
-                currency: 'IDR',
-            });
-            totalPrice = totalPrice.replace(/\./g, ',');
-            $('#totalPrice').html(totalPrice)
             $('#proccessBtn').attr('disabled', false)
             $('#checkVoucher').attr('disabled', false)
             $('#voucherCode').attr('disabled', false)
-            updateWhatsAppLink(total, 0, totalPrice)
+            renderTotals()
+        }
+
+        function renderTotals() {
+            const shipping = parseInt($('#courier').val())
+            if (isNaN(shipping)) return
+            const subtotal = parseInt('{{$totalPrice}}')
+            const discount = appliedVoucher ? Math.min(parseInt(appliedVoucher.amount), subtotal + shipping) : 0
+            const total = money(subtotal + shipping - discount)
+
+            $('.cost-courier').text(money(shipping))
+            $('.promo').text(appliedVoucher ? '( ' + appliedVoucher.name + ' ) - ' + money(discount) : '0')
+            $('#totalPrice').text(total)
+            updateWhatsAppLink(subtotal, money(discount), total)
         }
 
         function updateWhatsAppLink(subTotal, promo, getPrice) {
             linkArgs = [subTotal, promo, getPrice]
-            let cart = JSON.parse(`{!!json_encode($getCart)!!}`);
+            let cart = @json(array_values($getCart ?? []));
             let listProduct = '';
             let province = $('#province option:selected').text();
             let city = $('#city option:selected').text();
@@ -409,10 +407,10 @@
                 let price = parseInt(item.price).toLocaleString('id-ID', {
                     currency: 'IDR',
                 });
-                let cleanName = item.name.replace(/&#039;/g, '')
                 let linkRoute = '{{route("detail", ':id')}}'
                 linkRoute = linkRoute.replace(':id', item.slugs)
-                listProduct += '%20%0A'+index+'.%20Name%20%3A%20'+cleanName+'%0A%20%20%20%20Price%20%3A%20'+price+'%0A%20%20%20%20Category%20%3A%20'+item.category+'%0A%20%20%20%20Size%20%3A%20'+item.size+'%0A%20%20%20%20Color%20%3A%20'+getColor[item.color]+'%0A%20%20%20%20Link%20%3A%20'+linkRoute+''
+                // Encoded because "&" or "#" in a name would cut the WhatsApp message short.
+                listProduct += '%20%0A'+index+'.%20Name%20%3A%20'+encodeURIComponent(item.name)+'%0A%20%20%20%20Price%20%3A%20'+price+'%0A%20%20%20%20Category%20%3A%20'+encodeURIComponent(item.category)+'%0A%20%20%20%20Size%20%3A%20'+encodeURIComponent(item.size)+'%0A%20%20%20%20Color%20%3A%20'+encodeURIComponent(getColor[item.color] ?? '-')+'%0A%20%20%20%20Link%20%3A%20'+linkRoute+''
             })
             let link = `https://wa.me/62{{$setting['whatsapp'] ?? ''}}?text=Hello,%20I%20would%20like%20to%20inquire%20about%20the%20availability%20of%20the%20following%20product(s):%0A%0A--- The%20Product ---%0A`+listProduct+`%0A%0A---%20My%20Address%20---%0A%0A-%20%20Province%20%3A%20`+province+`%0A-%20%20City%20%3A%20`+city+`%0A-%20%20Full%20Address%20%3A%20`+fullAddress+`%0A-%20%20Courier%20%3A%20`+courier+`%0A%0A---%20My%20Billing%20---%0A%0A-%20%20Shipping%20Cost%20%3A%20`+shippingCost+`%20(estimated)%0A-%20%20Subtotal%20%3A%20`+subTotal+`%0A-%20%20Promo%20%3A%20-`+promo+`%0A-%20%20Total%20%3A%20`+getPrice+`%0A%0AIf%20the%20mentioned%20product(s)%20is/are%20available,%20I%20am%20keen%20on%20proceeding%20with%20the%20order.%20Thank%20you.`;
             $('#whatsapp-link').attr('href', link);

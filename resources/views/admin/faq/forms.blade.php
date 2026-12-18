@@ -35,7 +35,7 @@
                     <label class="col-sm-2 col-form-label">Content <span class="text-danger">*</span></label>
                     <div class="col-sm-10">
                         <div class="form-floating">
-                            <textarea class="form-control" placeholder="" id="floatingTextarea2" name="content" style="height: 100px">{{$faq->content ?? ''}}</textarea>
+                            <textarea class="form-control" placeholder="" id="floatingTextarea2" name="content" style="height: 100px">{{ old('content', $faq->content ?? '') }}</textarea>
                         </div>
                         @error('content')
                             <span class="text-danger ms-1">{{ $message }}</span>

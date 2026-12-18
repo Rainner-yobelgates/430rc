@@ -27,7 +27,7 @@ class SettingController extends Controller
             'motivation' => 'image|mimes:jpeg,png,jpg,webp|max:2048',
             'instagram' => '',
             'tiktok' => '',
-            'whatsapp' => 'numeric',
+            'whatsapp' => 'nullable|numeric',
             'strava' => '',
             'location' => '',
             'city' => '',
@@ -47,35 +47,35 @@ class SettingController extends Controller
         if ($request->hasFile('header')) {
             $imageSetting = Setting::where('key', 'header')->first();
             if (isset($imageSetting->value)) {
-                Storage::delete($imageSetting->value);
+                Storage::disk('public')->delete($imageSetting->value);
             }
             $data['header'] = $request->file('header')->store('uploads/header', 'public');
         }
         if ($request->hasFile('motivation')) {
             $imageSetting = Setting::where('key', 'motivation')->first();
             if (isset($imageSetting->value)) {
-                Storage::delete($imageSetting->value);
+                Storage::disk('public')->delete($imageSetting->value);
             }
             $data['motivation'] = $request->file('motivation')->store('uploads/motivation', 'public');
         }
         if ($request->hasFile('about-image')) {
             $imageSetting = Setting::where('key', 'about-image')->first();
             if (isset($imageSetting->value)) {
-                Storage::delete($imageSetting->value);
+                Storage::disk('public')->delete($imageSetting->value);
             }
             $data['about-image'] = $request->file('about-image')->store('uploads/about-image', 'public');
         }
         if ($request->hasFile('running-video')) {
             $imageSetting = Setting::where('key', 'running-video')->first();
             if (isset($imageSetting->value)) {
-                Storage::delete($imageSetting->value);
+                Storage::disk('public')->delete($imageSetting->value);
             }
             $data['running-video'] = $request->file('running-video')->store('uploads/program', 'public');
         }
         if ($request->hasFile('workout-video')) {
             $imageSetting = Setting::where('key', 'workout-video')->first();
             if (isset($imageSetting->value)) {
-                Storage::delete($imageSetting->value);
+                Storage::disk('public')->delete($imageSetting->value);
             }
             $data['workout-video'] = $request->file('workout-video')->store('uploads/program', 'public');
         }

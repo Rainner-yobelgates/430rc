@@ -65,6 +65,30 @@ class SecurityTest extends TestCase
             ->assertSee('name="_token"', false);
     }
 
+    public function test_a_public_email_signup_cannot_inject_html_into_the_admin_panel(): void
+    {
+        // A quoted local part is a valid address, so validation alone lets markup through.
+        $this->post('/send-email', ['email' => '"<img src=x onerror=alert(1)>"@example.com'])
+            ->assertSessionHasNoErrors();
+
+        $response = $this->actingAs($this->admin())
+            ->get('/panel/customer-email/data', ['X-Requested-With' => 'XMLHttpRequest'])
+            ->assertOk();
+
+        $this->assertStringNotContainsString('<img', $response->json('data.0.email'));
+    }
+
+    public function test_email_signup_is_rate_limited_and_so_are_shipping_lookups(): void
+    {
+        for ($i = 0; $i < 5; $i++) {
+            $this->post('/send-email', ['email' => "a$i@example.com"])->assertRedirect();
+        }
+        $this->post('/send-email', ['email' => 'a9@example.com'])->assertStatus(429);
+
+        $middleware = app('router')->getRoutes()->getByName('getCourier')->gatherMiddleware();
+        $this->assertContains('throttle:courier', $middleware);
+    }
+
     public function test_a_voucher_can_only_be_spent_once(): void
     {
         $voucher = $this->voucher();

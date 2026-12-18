@@ -65,8 +65,11 @@ class WebsiteController extends Controller
             $getProduct = $getProduct->orderBy('price', 'ASC')->paginate(15);
         } else if ($request->filter == 'high_price') {
             $getProduct = $getProduct->orderBy('price', 'DESC')->paginate(15);
-        } else if ($request->min && $request->max) {
-            $getProduct = $getProduct->wherebetween('price', [$request->min, $request->max])->paginate(15);
+        } else if ($request->filled('min') || $request->filled('max')) {
+            $getProduct = $getProduct
+                ->when($request->filled('min'), fn ($query) => $query->where('price', '>=', (float) $request->min))
+                ->when($request->filled('max'), fn ($query) => $query->where('price', '<=', (float) $request->max))
+                ->paginate(15);
         } else if (in_array($request->filter, list_size_product())){
             $getProduct = $getProduct->whereHas('attributes', function($query) use ($request) {
                 $query->where('attributes.size', $request->filter)
@@ -127,6 +130,12 @@ class WebsiteController extends Controller
 
         if (!$product) {
             return redirect()->route('products')->with('error', 'Product Not Found');
+        }
+
+        $isRealVariant = Attribute::where('product_id', $product->id)->where('color_id', $request->color)
+            ->where('size', $request->size)->where('status', 80)->exists();
+        if (!$isRealVariant) {
+            return redirect()->route('detail', $product->slugs)->with('error', 'Please choose an available color and size');
         }
 
         $cart = $request->session()->get('cart', []);
@@ -206,11 +215,12 @@ class WebsiteController extends Controller
     public function getCourier(Request $request){
         $setting = $this->setting;
 
-        $response = get_courier($setting['city'], $request->city_id ?? 17, $request->weight, 'jne');
+        $response = get_courier($setting['city'] ?? '', $request->city_id ?? 17, $request->weight, 'jne');
 
         $list = '<option value="" hidden>Choose Courier</option>';
 
-        if (isset($response)) {
+        // Anything but a list (no result, or a cURL error string) leaves the placeholder instead of a 500.
+        if (is_array($response)) {
             foreach ($response as $data) {
                 $list .= '<option value="' . $data['cost'][0]['value'] . '">' . "JNE | " . $data['description'] . " (" . $data['service'] . ")" . '</option>';
             };
