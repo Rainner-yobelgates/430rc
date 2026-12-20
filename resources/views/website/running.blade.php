@@ -20,40 +20,31 @@
         <div class="row">
             <h4 class="fw-bold">Training Plan For Running</h4>
             @if (isset($getRunning))
+            <ul class="nav nav-pills gap-2 my-3" role="tablist">
+                @for ($i = 1; $i <= 4; $i++)
+                <li class="nav-item" role="presentation">
+                    <button type="button" class="btn btn-outline-dark {{ $i == 1 ? 'active' : '' }}" data-bs-toggle="pill" data-bs-target="#week{{$i}}" role="tab" aria-selected="{{ $i == 1 ? 'true' : 'false' }}">Week {{$i}}</button>
+                </li>
+                @endfor
+            </ul>
+            <div class="tab-content">
             @for ($i = 1; $i <= 4; $i++)
-            <h5 class="fst-italic mt-3">Week {{$i}}</h5>
-            <div class="table-responsive">
+            <div class="tab-pane table-responsive {{ $i == 1 ? 'active' : '' }}" id="week{{$i}}" role="tabpanel">
                 <table class="table table-bordered">
-                    <thead class="table-dark">
-                      <tr class="text-center">
-                        <th class="col">Monday</th>
-                        <th class="col">Tuesday</th>
-                        <th class="col">Wednesday</th>
-                        <th class="col">Thursday</th>
-                        <th class="col">Friday</th>
-                        <th class="col">Saturday</th>
-                        <th class="col">Sunday</th>
-                      </tr>
-                    </thead>
                     <tbody class="table-light">
-                      <tr>
                         @if (isset($getRunning[$i-1]))
                           @foreach ($getRunning[$i-1]->description as $desc)
-                          <td class="col" class="text-center">
-                              <p class="fw-bold mb-0 text-center">Warming up</p>
-                              <p class="fw-bold text-center">Dynamic Screching</p>
-                              <hr>
-                              {!!$desc!!}
-                              <hr>
-                              <p class="fw-bold text-center">Cooling down</p>
-                          </td>
+                          <tr>
+                              <th scope="row" class="table-dark" style="width: 110px">{{ ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'][$loop->index] }}</th>
+                              <td>{!!$desc!!}</td>
+                          </tr>
                           @endforeach                            
                         @endif
-                      </tr>
                     </tbody>
                   </table>
             </div>
             @endfor
+            </div>
             @endif
         </div>
     </div>
